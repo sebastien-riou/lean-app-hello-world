@@ -15,7 +15,8 @@ static void report_board(const bsp_capabilities_t *caps) {
     printf("board: %s, %u UART(s), %u LED(s), %u button(s), cycle counter: %s, %u NVM region(s)\n",
            caps->board_name, caps->n_uarts, caps->n_leds, caps->n_buttons,
            caps->has_cycle_counter ? "yes" : "no", caps->n_nvm_regions);
-    printf("cpu frequency: bsp_cpu_freq_hz() = %" PRIu32 " Hz\n", bsp_cpu_freq_hz());
+    uint64_t freq = bsp_cpu_freq_hz(); /* a uint64_t from contract 1.9: held at 64 bits, right with every BSP */
+    printf("cpu frequency: bsp_cpu_freq_hz() = %" PRIu64 " Hz\n", freq);
 }
 
 static void report_uart(void) {
@@ -27,9 +28,9 @@ static void report_delay(void) {
     uint32_t start = bsp_cycle_count();
     bsp_delay_ms(100);
     uint32_t cycles = cycles_since(start);
-    uint32_t freq = bsp_cpu_freq_hz();
+    uint64_t freq = bsp_cpu_freq_hz();
     printf("delay: bsp_delay_ms(100) took %" PRIu32 " cycles", cycles);
-    if (freq) printf(", %" PRIu32 " ms at bsp_cpu_freq_hz()", (uint32_t)((uint64_t)cycles * 1000u / freq));
+    if (freq) printf(", %" PRIu32 " ms at bsp_cpu_freq_hz()", (uint32_t)(cycles * 1000ull / freq));
     printf("\n");
 }
 
